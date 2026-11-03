@@ -1,0 +1,47 @@
+{
+  "name": "dsh-invest-workbench",
+  "version": "0.2.0",
+  "description": "DSH 自研投研工作台：可自定义库（策略/因子/选股/报告 + 任意新建库）+ 报告库自定义分组 + 产物文件落库 + 与 dsh-skills-stock 并存且互不依赖。",
+  "type": "module",
+  "main": "./lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "skills",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-renderer",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-api-session-controller",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-api-remotes"
+      ]
+    }
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "cordis",
+    "plugin",
+    "invest",
+    "workbench"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  }
+}

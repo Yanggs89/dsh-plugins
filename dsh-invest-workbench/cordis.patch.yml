@@ -1,0 +1,13 @@
+# dsh-invest-workbench bundle 层（自研投研工作台）。
+#
+# 与 dsh-skills-stock 并存：两者各自注册 RPC 通道、各自的侧边栏面板、
+# 各自的数据目录，互不 import。删除 dsh-skills-stock 不影响本插件。
+#
+# 本层挂一个 Host 服务行；激活时注册：
+#   - /dsh-invest-workbench RPC 通道（工作台前端）
+#   - agent 工具（wb_ 前缀，避免与旧插件的 strategy_*/factor_*/selection_* 冲突）
+#   - systemPrompt 通告（库路由与归档纪律）
+
+- insert:
+    - id: dsh-invest-workbench
+      name: 'dsh-invest-workbench'
