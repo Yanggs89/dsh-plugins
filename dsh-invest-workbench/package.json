@@ -16,6 +16,23 @@
     "cordis.patch.yml",
     "README.md"
   ],
+  "author": "Yanggs89",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Yanggs89/dsh-plugins.git",
+    "directory": "dsh-invest-workbench"
+  },
+  "homepage": "https://github.com/Yanggs89/dsh-plugins/tree/main/dsh-invest-workbench",
+  "bugs": {
+    "url": "https://github.com/Yanggs89/dsh-plugins/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "scripts": {
+    "prepublishOnly": "node scripts/publish-check.mjs"
+  },
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
