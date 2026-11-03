@@ -1,0 +1,11 @@
+# 统一行尾：二进制包保持原样，文本文件用 LF
+* text=auto eol=lf
+
+*.tgz  binary
+*.gz   binary
+*.tgz.sig text eol=lf
+*.pem  text eol=lf
+*.mjs  text eol=lf
+*.md   text eol=lf
+*.json text eol=lf
+*.txt  text eol=lf
