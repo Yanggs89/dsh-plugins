@@ -8,7 +8,7 @@
 
 | 文件 | 大小 | 作用 |
 |---|---|---|
-| `dsh-invest-workbench-0.2.1.tgz` | 982,974 B | 最新版可安装包，427 个文件 / 3.60 MB 解包后 |
+| `yanggs89-dsh-invest-workbench-0.2.1.tgz` | 983,184 B | 最新版可安装包，427 个文件 / 3.61 MB 解包后 |
 | `dsh-invest-workbench-0.2.0.tgz` | 978,392 B | 历史版本存档，424 个文件 / 3.58 MB |
 | `SHA256SUMS.txt` | 两行 | 两个包体各自的 SHA-256 |
 | `*.tgz.sig` | 89 B | 对应版本的 Ed25519 分离签名（base64） |
@@ -21,8 +21,17 @@
 在本机（或目标机，需已装 DSH 且有 `dsh` CLI）：
 
 ```powershell
-dsh plugin --profile desktop add "file:<下载路径>\dsh-invest-workbench-0.2.1.tgz"
+# 方式 1：GitHub Release 固定直链（推荐，链接不随版本变）
+dsh plugin --profile desktop add "https://github.com/Yanggs89/dsh-plugins/releases/latest/download/dsh-invest-workbench-latest.tgz"
+
+# 方式 2：npm（发布后可用）
+dsh plugin --profile desktop add @yanggs89/dsh-invest-workbench
+
+# 方式 3：下载包体后本地安装
+dsh plugin --profile desktop add "file:<下载路径>\yanggs89-dsh-invest-workbench-0.2.1.tgz"
 ```
+
+**包名注意**：npm 上已有一个同名的 `dsh-invest-workbench`，属于 `LinXueyuanStdio/dsh-invest`，与本项目无关。本项目的 npm 包名是 `@yanggs89/dsh-invest-workbench`，不带作用域会装错包。
 
 注意：当前 desktop profile 里 `dsh-invest-workbench` 是通过 `file:D:/DSH工作区/plugins/dsh-invest-workbench` 目录方式装着的。两种 spec 同名，pnpm 会按新 spec 覆盖成 tarball 版本。若想保留目录联动（改源码即生效），不要执行上面的命令。
 
@@ -36,11 +45,11 @@ dsh plugin --profile <profile名> add "file:<tgz绝对路径>"
 
 ```powershell
 # 1) 哈希比对
-Get-FileHash .\dsh-invest-workbench-0.2.1.tgz -Algorithm SHA256
-# 期望：83FA26C3D05B27BEB62DA124B0020BA2E020DAC84A3AF3FFC92971BBC312542F
+Get-FileHash .\yanggs89-dsh-invest-workbench-0.2.1.tgz -Algorithm SHA256
+# 期望：02629F135818D4360D57D0A77D0AF6277CF60167AC4943AE387242E5E1242544
 
 # 2) 签名验签（本机 node 即可，清单含两版时按包名匹配）
-node .\verify-package.mjs verify .\dsh-invest-workbench-0.2.1.tgz . .
+node .\verify-package.mjs verify .\yanggs89-dsh-invest-workbench-0.2.1.tgz . .
 # 期望输出：checksumMatch=true, signatureValid=true, manifestEntries=2
 ```
 

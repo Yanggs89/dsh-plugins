@@ -1,5 +1,5 @@
 {
-  "name": "dsh-invest-workbench",
+  "name": "@yanggs89/dsh-invest-workbench",
   "version": "0.2.1",
   "description": "DSH 自研投研工作台：可自定义库（策略/因子/选股/报告 + 任意新建库）+ 报告库自定义分组 + 产物文件落库 + 与 dsh-skills-stock 并存且互不依赖。",
   "type": "module",

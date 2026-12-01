@@ -8,8 +8,8 @@ DeepSeek Harness（DSH）插件发布物存放地。当前收录：
 
 ### 最新版 0.2.1
 
-- 包体：`dsh-invest-workbench-0.2.1.tgz`（982,974 字节，解包 427 文件 / 3.60 MB）
-- SHA-256：`83fa26c3d05b27beb62da124b0020ba2e020dac84a3af3ffc92971bbc312542f`
+- 包体：`yanggs89-dsh-invest-workbench-0.2.1.tgz`（983,184 字节，解包 427 文件 / 3.61 MB）
+- SHA-256：`02629f135818d4360d57d0a77d0af6277cf60167ac4943ae387242e5e1242544`
 - 签名：Ed25519 分离签名（base64），公钥指纹 `e283e6a6de4825a4a113d2f9417f7ce9a1e53761e3c73c99304e498bd1d442d3`
 - 签名时间：2026-12-01（Asia/Shanghai）
 - 打包源：`D:\DSH工作区\构建产物\release-0.2.1`
@@ -36,23 +36,34 @@ DeepSeek Harness（DSH）插件发布物存放地。当前收录：
 
 ### 安装
 
+三种方式任选其一：
+
 ```powershell
-# 最新版
-dsh plugin --profile desktop add "file:<下载路径>\dsh-invest-workbench-0.2.1.tgz"
+# 方式 1：GitHub Release 固定直链（推荐，链接不随版本变）
+dsh plugin --profile desktop add "https://github.com/Yanggs89/dsh-plugins/releases/latest/download/dsh-invest-workbench-latest.tgz"
+
+# 方式 2：npm（发布后可用）
+dsh plugin --profile desktop add @yanggs89/dsh-invest-workbench
+
+# 方式 3：下载包体后本地安装
+dsh plugin --profile desktop add "file:<下载路径>\yanggs89-dsh-invest-workbench-0.2.1.tgz"
 
 # 回退到 0.2.0
 dsh plugin --profile desktop add "file:<下载路径>\dsh-invest-workbench-0.2.0.tgz"
 ```
 
+> **包名注意**：npm 上已有一个同名的 `dsh-invest-workbench`，作者和本项目无关（`LinXueyuanStdio/dsh-invest`）。
+> 本项目的 npm 包名是 **`@yanggs89/dsh-invest-workbench`**，必须带作用域，否则会装到别人的包。
+
 ### 校验（装之前建议做）
 
 ```powershell
 # 1) 哈希（两个包都在 SHA256SUMS.txt 里）
-Get-FileHash .\dsh-invest-workbench-0.2.1.tgz -Algorithm SHA256
-# 期望 83FA26C3...312542F
+Get-FileHash .\yanggs89-dsh-invest-workbench-0.2.1.tgz -Algorithm SHA256
+# 期望 02629F13...1242544
 
 # 2) 签名（只需本机 Node，公钥和签名文件与包放同目录）
-node .\verify-package.mjs verify .\dsh-invest-workbench-0.2.1.tgz . .
+node .\verify-package.mjs verify .\yanggs89-dsh-invest-workbench-0.2.1.tgz . .
 # 期望 checksumMatch=true, signatureValid=true
 ```
 
@@ -68,7 +79,7 @@ DSH 自身**没有**插件签名校验机制：`dsh plugin` 只是把参数透�
 
 | 文件 | 作用 |
 |---|---|
-| `dsh-invest-workbench-0.2.1.tgz` | 最新版插件包本体 |
+| `yanggs89-dsh-invest-workbench-0.2.1.tgz` | 最新版插件包本体 |
 | `dsh-invest-workbench-0.2.0.tgz` | 历史版本包本体（存档） |
 | `*.tgz.sig` | 对应版本的 Ed25519 分离签名 |
 | `dsh-plugin-signing.ed25519.pub.pem` | 验签公钥（两版同一把） |
