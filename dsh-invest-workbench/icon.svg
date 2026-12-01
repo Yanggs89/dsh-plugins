@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Invest workbench">
+  <rect width="64" height="64" rx="14" fill="#1f2430"/>
+  <g stroke="#39415a" stroke-width="1.6" stroke-dasharray="2 4">
+    <path d="M13 24h38M13 34h38M13 44h38"/>
+  </g>
+  <rect x="15" y="35" width="7" height="15" rx="2" fill="#4c8dff"/>
+  <rect x="27" y="27" width="7" height="23" rx="2" fill="#5fd3a6"/>
+  <rect x="39" y="19" width="7" height="31" rx="2" fill="#ffb84d"/>
+  <path d="M15 29l11-7 9 3 13-11" fill="none" stroke="#e8ecf5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="48" cy="14" r="2.6" fill="#e8ecf5"/>
+</svg>

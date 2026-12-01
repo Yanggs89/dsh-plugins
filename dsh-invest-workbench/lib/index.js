@@ -7,9 +7,11 @@
  *   3) 自己的数据根 <home>/dsh-invest-workbench（不碰它的 dsh-skills-stock）
  * 因此删除任一插件都不影响另一个。
  */
-import { readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { spawn } from "node:child_process";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { tmpdir } from "node:os";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { WorkbenchStore, WorkbenchError, defaultDataRoot } from "./store.js";
 import { workbenchToolDefs } from "./tools.js";
 
@@ -107,8 +109,155 @@ function fail(code, message) {
   return { ok: false, error: { code, message } };
 }
 
+/* ── HTML → PDF（Zero-dependency：直接借本机 Edge/Chrome 的无头打印） ────
+ * 为什么不用 puppeteer/playwright：本插件零 npm 依赖，且中文渲染靠系统字体，
+ * 无头浏览器自带字体栈，保真度最高。
+ * 注意：spawn 一律 stdio:"ignore"——沙箱下用管道捕获子进程输出会 EPERM。
+ */
+const PDF_TIMEOUT_MS = 60_000;
+const PDF_MAX_BYTES = 12 * 1024 * 1024;
+const PDF_PAGE_SIZES = {
+  a3: "A3 landscape",
+  a4: "A4 landscape",
+  a4p: "A4 portrait"
+};
+
+function findBrowserExe() {
+  const candidates = [
+    process.env.DSH_PDF_BROWSER,
+    "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+    "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe",
+    "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+    "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe"
+  ].filter((entry) => typeof entry === "string" && entry !== "");
+  for (const exe of candidates) {
+    try {
+      if (existsSync(exe)) return exe;
+    } catch {
+      /* ignore */
+    }
+  }
+  return undefined;
+}
+
+/** 注入打印样式：页尺寸 / 保留底色 / 去页眉页脚由 --no-pdf-header-footer 负责 */
+function buildPrintHtml(html, pageSize) {
+  const style =
+    '<style id="wb-pdf-print-style">' +
+    "@page{size:" + pageSize + ";margin:8mm}" +
+    "@media print{" +
+    "html,body{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}" +
+    "body{margin:0!important}" +
+    ".wb-no-print{display:none!important}" +
+    "}" +
+    "</style>";
+  const text = String(html || "");
+  const headAt = text.toLowerCase().indexOf("</head>");
+  if (headAt !== -1) return text.slice(0, headAt) + style + text.slice(headAt);
+  const bodyAt = text.toLowerCase().indexOf("<body");
+  if (bodyAt !== -1) return text.slice(0, bodyAt) + style + text.slice(bodyAt);
+  return style + text;
+}
+
+function runBrowserPrint(exe, htmlPath, pdfPath, userDataDir) {
+  return new Promise((resolve, reject) => {
+    const args = [
+      "--headless=new",
+      "--disable-gpu",
+      "--no-sandbox",
+      "--no-first-run",
+      "--no-default-browser-check",
+      "--disable-extensions",
+      "--disable-background-networking",
+      "--no-pdf-header-footer",
+      "--virtual-time-budget=10000",
+      "--user-data-dir=" + userDataDir,
+      "--print-to-pdf=" + pdfPath,
+      pathToFileURL(htmlPath).href
+    ];
+    let settled = false;
+    const done = (error) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (error !== undefined) reject(error);
+      else resolve();
+    };
+    let child;
+    try {
+      child = spawn(exe, args, { stdio: "ignore", windowsHide: true });
+    } catch (error) {
+      reject(new WorkbenchError("no-browser", `无法启动浏览器打印：${error instanceof Error ? error.message : String(error)}`));
+      return;
+    }
+    const timer = setTimeout(() => {
+      try {
+        child.kill();
+      } catch {
+        /* ignore */
+      }
+      done(new WorkbenchError("timeout", `PDF 生成超时（${PDF_TIMEOUT_MS / 1000}s）`));
+    }, PDF_TIMEOUT_MS);
+    child.on("error", (error) => {
+      done(
+        new WorkbenchError(
+          "no-browser",
+          `无法启动浏览器打印（${error instanceof Error ? error.message : String(error)}）；可用环境变量 DSH_PDF_BROWSER 指定 msedge/chrome 路径`
+        )
+      );
+    });
+    child.on("exit", (code) => {
+      if (existsSync(pdfPath)) done();
+      else done(new WorkbenchError("export-failed", `浏览器退出码 ${code}，但未生成 PDF 文件`));
+    });
+  });
+}
+
+async function exportPdf(store, args) {
+  const libId = String(args.lib ?? "");
+  const objectId = String(args.object ?? "");
+  const fileName = String(args.name ?? "");
+  if (!/\.html?$/i.test(fileName)) {
+    throw new WorkbenchError("invalid", "只有 .html 看板可以导出 PDF");
+  }
+  const pageSize = PDF_PAGE_SIZES[String(args.page ?? "a3").toLowerCase()] ?? PDF_PAGE_SIZES.a3;
+  const source = store.readArtifact(libId, objectId, fileName);
+  const exe = findBrowserExe();
+  if (exe === undefined) {
+    throw new WorkbenchError(
+      "no-browser",
+      "未找到 msedge.exe / chrome.exe；请安装 Edge，或用环境变量 DSH_PDF_BROWSER 指定浏览器路径"
+    );
+  }
+  const workDir = mkdtempSync(join(tmpdir(), "wb-pdf-"));
+  const htmlPath = join(workDir, "board.html");
+  const pdfPath = join(workDir, "board.pdf");
+  const userDataDir = join(workDir, "profile");
+  const pdfName = fileName.replace(/\.html?$/i, "") + ".pdf";
+  try {
+    writeFileSync(htmlPath, buildPrintHtml(source.content, pageSize), "utf8");
+    await runBrowserPrint(exe, htmlPath, pdfPath, userDataDir);
+    const bytes = readFileSync(pdfPath);
+    if (bytes.byteLength > PDF_MAX_BYTES) {
+      throw new WorkbenchError("too-large", `PDF 超过 ${PDF_MAX_BYTES / 1024 / 1024}MB，请改用 HTML 下载`);
+    }
+    return {
+      name: pdfName,
+      size: bytes.byteLength,
+      page: pageSize,
+      base64: bytes.toString("base64")
+    };
+  } finally {
+    try {
+      rmSync(workDir, { recursive: true, force: true });
+    } catch {
+      /* ignore */
+    }
+  }
+}
+
 /** RPC 操作分派（前端工作台用） */
-function runOp(store, op, args) {
+async function runOp(store, op, args) {
   const a = args ?? {};
   switch (op) {
     case "libraries.list":
@@ -149,6 +298,8 @@ function runOp(store, op, args) {
       return { files: store.listArtifacts(a.lib, a.object) };
     case "file.read":
       return store.readArtifact(a.lib, a.object, a.name);
+    case "file.pdf":
+      return await exportPdf(store, a);
     case "file.write":
       return store.writeArtifact(a.lib, a.object, a.name, a.content);
     case "groups.list":
@@ -208,7 +359,7 @@ async function serveRpc(store, req, res) {
     return;
   }
   try {
-    const value = runOp(store, String(body?.op ?? ""), body?.args);
+    const value = await runOp(store, String(body?.op ?? ""), body?.args);
     reply(200, { ok: true, value });
   } catch (error) {
     if (error instanceof WorkbenchError) {
@@ -285,3 +436,6 @@ export function apply(ctx, config = {}) {
 }
 
 export default { name, inject, apply };
+
+/** 仅供 test/pdf-export.test.mjs 使用，不进入生产路径 */
+export const __testables = { runOp, exportPdf, buildPrintHtml, findBrowserExe };

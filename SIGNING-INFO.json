@@ -1,11 +1,20 @@
 {
-  "package": "dsh-invest-workbench-0.2.0.tgz",
-  "size": 978392,
-  "sha256": "8b05211e49da5ea26eea6112531df93cd21beba33435dc103f1dbe34211c566a",
+  "package": "dsh-invest-workbench-0.2.1.tgz",
+  "size": 982974,
+  "sha256": "83fa26c3d05b27beb62da124b0020ba2e020dac84a3af3ffc92971bbc312542f",
   "signatureAlgorithm": "Ed25519 (detached, base64, raw file bytes)",
-  "signatureFile": "dsh-invest-workbench-0.2.0.tgz.sig",
+  "signatureFile": "dsh-invest-workbench-0.2.1.tgz.sig",
   "publicKeyFile": "dsh-plugin-signing.ed25519.pub.pem",
   "publicKeySha256": "e283e6a6de4825a4a113d2f9417f7ce9a1e53761e3c73c99304e498bd1d442d3",
-  "signedAt": "2026-11-03T16:37:38.149Z",
-  "note": "DSH 插件安装链路不校验此签名；签名仅用于事后核对文件未被改动。"
+  "signedAt": "2026-12-01T15:40:29.597Z",
+  "note": "DSH 插件安装链路不校验此签名；签名仅用于事后核对文件未被改动。",
+  "previous": [
+    {
+      "package": "dsh-invest-workbench-0.2.0.tgz",
+      "size": 978392,
+      "sha256": "8b05211e49da5ea26eea6112531df93cd21beba33435dc103f1dbe34211c566a",
+      "signatureFile": "dsh-invest-workbench-0.2.0.tgz.sig",
+      "signedAt": "2026-11-03T16:37:38.149Z"
+    }
+  ]
 }

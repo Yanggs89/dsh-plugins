@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Invest workbench",
+    "description": "Strategy, factor, selection and report libraries where every object keeps its own versions, run records and artifact files, alongside custom libraries and report grouping. Registers the wb_ tools and the side panel.",
+    "detail": "docs/DETAIL.md"
+  }
+}

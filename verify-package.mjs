@@ -61,12 +61,28 @@ if (mode === 'sign') {
   const sig = Buffer.from(fs.readFileSync(sigPath, 'utf8').trim(), 'base64');
   const actual = sha256(tgz);
   const sigOk = crypto.verify(null, fs.readFileSync(tgz), pubKey, sig);
-  const expected = fs.readFileSync(sumPath, 'utf8').trim().split(/\s+/)[0].toLowerCase();
+
+  // 清单可能含多个包（历史版本并存）：按包名匹配对应行，匹配不到再退回首行
+  const baseName = path.basename(tgz);
+  const sumLines = fs
+    .readFileSync(sumPath, 'utf8')
+    .split(/\r?\n/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const matchedLine =
+    sumLines.find((l) => l.split(/\s+/).pop().replace(/^\*/, '') === baseName) ||
+    sumLines.find((l) => l.includes(baseName)) ||
+    sumLines[0] ||
+    '';
+  const expected = matchedLine.split(/\s+/)[0].toLowerCase();
+
   console.log(JSON.stringify({
+    package: baseName,
     sha256Actual: actual,
     sha256Expected: expected,
     checksumMatch: actual === expected,
     signatureValid: sigOk,
+    manifestEntries: sumLines.length,
   }, null, 2));
   process.exit(sigOk && actual === expected ? 0 : 1);
 } else {

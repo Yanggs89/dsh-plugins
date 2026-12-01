@@ -1,4 +1,4 @@
-﻿window.__ModuleLoader__.load({ id: "dsh-invest-workbench", factory: (require) => {
+window.__ModuleLoader__.load({ id: "dsh-invest-workbench", factory: (require) => {
 var module = { exports: {} }; var exports = module.exports;
 "use strict";
 var import_react = require("react");
@@ -263,7 +263,7 @@ var CSS = [
   ".wb-preview{display:flex;flex-direction:column;gap:0;flex:1;min-height:0;margin:8px 0 0;border:1px solid #2c2f36;border-radius:12px;overflow:hidden;background:#0c1412;position:relative}",
   ".wb-preview-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-bottom:1px solid #2c2f36;position:sticky;top:0;z-index:3;background:#101b18}",
   ".wb-preview-name{font-size:12.5px;color:#9aa0aa}", ".wb-preview-close{position:absolute;top:8px;right:12px;z-index:4;border-radius:999px;padding:2px 10px;background:rgba(16,27,24,.92);border:1px solid #2c2f36;color:#9aa0aa;font-size:12px;cursor:pointer}",
-  ".wb-preview-frame{width:100%;height:calc(100vh - 232px);min-height:420px;border:0;background:#fff}",
+  ".wb-preview-frame{width:100%;flex:1 1 auto;min-height:420px;border:0;background:#fff;display:block}",
 
   ".wb-file{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:6px;background:rgba(127,127,127,.07);}",
   ".wb-file-name{flex:1 1 auto;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;user-select:text;}",
@@ -836,9 +836,26 @@ function DetailView(props) {
           { className: "wb-preview-head" },
           h("span", { className: "wb-preview-name" }, "预览：" + String(props.preview.name || "")),
           h(
-            "button",
-            { type: "button", className: "wb-btn wb-btn-ghost wb-btn-sm", onClick: props.onClosePreview },
-            "关闭预览"
+            "span",
+            { className: "wb-file-actions" },
+            h(
+              "button",
+              {
+                type: "button",
+                className: "wb-btn wb-btn-sm",
+                disabled: props.busy,
+                title: "服务端 Edge 无头打印：A3 横向，保留深色底色",
+                onClick: function () {
+                  props.onFile(String(props.preview.name || ""), "pdf");
+                }
+              },
+              "存 PDF"
+            ),
+            h(
+              "button",
+              { type: "button", className: "wb-btn wb-btn-ghost wb-btn-sm", onClick: props.onClosePreview },
+              "关闭预览"
+            )
           )
         ),
         h("iframe", {
@@ -1003,7 +1020,24 @@ function DetailView(props) {
                     }(file.name)
                   },
                   "下载"
-                )
+                ),
+                isHtml
+                  ? h(
+                      "button",
+                      {
+                        type: "button",
+                        className: "wb-btn wb-btn-sm",
+                        disabled: busy,
+                        title: "服务端 Edge 无头打印：A3 横向，保留深色底色",
+                        onClick: function (fileName) {
+                          return function () {
+                            props.onFile(fileName, "pdf");
+                          };
+                        }(file.name)
+                      },
+                      "存 PDF"
+                    )
+                  : null
               )
             );
           })
@@ -1290,6 +1324,46 @@ function WorkbenchPanel(props) {
 
   function handleFile(fileName, mode, workspacePath) {
     if (libId === "" || detailId === "" || busy) return;
+    // 存 PDF：交给后端 file.pdf（Edge 无头打印），拿 base64 回前端落盘
+    if (mode === "pdf") {
+      if (!/\.html?$/i.test(fileName)) {
+        setError("只有 HTML 看板可以导出 PDF");
+        return;
+      }
+      setBusy(true);
+      setError("");
+      rpc("file.pdf", { lib: libId, object: detailId, name: fileName })
+        .then(function (value) {
+          var base64 = value && typeof value.base64 === "string" ? value.base64 : "";
+          if (base64 === "") throw new Error("导出结果为空");
+          var outName =
+            value && typeof value.name === "string" && value.name !== ""
+              ? value.name
+              : fileName.replace(/\.html?$/i, "") + ".pdf";
+          var binary = window.atob(base64);
+          var bytes = new Uint8Array(binary.length);
+          for (var i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+          var blob = new Blob([bytes], { type: "application/pdf" });
+          var url = URL.createObjectURL(blob);
+          var anchor = document.createElement("a");
+          anchor.href = url;
+          anchor.download = outName;
+          anchor.rel = "noopener";
+          document.body.appendChild(anchor);
+          anchor.click();
+          anchor.remove();
+          window.setTimeout(function () {
+            URL.revokeObjectURL(url);
+          }, 60000);
+        })
+        .catch(function (err) {
+          setError(errorText(err));
+        })
+        .then(function () {
+          setBusy(false);
+        });
+      return;
+    }
     // 看板：在面板内嵌 iframe 里渲染（不依赖宿主侧栏、不弹窗、不下载）
     if (mode === "open" && /\.html?$/i.test(fileName)) {
       setBusy(true);
@@ -1472,9 +1546,26 @@ function WorkbenchPanel(props) {
             { className: "wb-preview-head" },
             h("span", { className: "wb-preview-name" }, "预览：" + String(previewState[0].name || "")),
             h(
-              "button",
-              { type: "button", className: "wb-btn wb-btn-ghost wb-btn-sm", onClick: function () { setPreview(null); } },
-              "关闭预览"
+              "span",
+              { className: "wb-file-actions" },
+              h(
+                "button",
+                {
+                  type: "button",
+                  className: "wb-btn wb-btn-sm",
+                  disabled: busy,
+                  title: "服务端 Edge 无头打印：A3 横向，保留深色底色",
+                  onClick: function () {
+                    handleFile(String(previewState[0].name || ""), "pdf");
+                  }
+                },
+                "存 PDF"
+              ),
+              h(
+                "button",
+                { type: "button", className: "wb-btn wb-btn-ghost wb-btn-sm", onClick: function () { setPreview(null); } },
+                "关闭预览"
+              )
             )
           ),
           h("iframe", {

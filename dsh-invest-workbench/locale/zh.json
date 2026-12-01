@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "投研工作台",
+    "description": "策略 / 因子 / 选股 / 报告四库，每个对象带自己的版本链、运行归档与产物文件，另支持自定义新建库和报告库分组。注册 wb_ 系列工具与侧边栏面板，可与 dsh-skills-stock 并存。",
+    "detail": "docs/DETAIL.md"
+  }
+}

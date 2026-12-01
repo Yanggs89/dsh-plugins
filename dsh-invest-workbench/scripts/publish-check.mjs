@@ -36,11 +36,25 @@ if (!pkg.publishConfig?.access) warn('缺少 publishConfig.access（首次发布
 
 // ---------- 2. 入口文件存在 ----------
 const entryChecks = [pkg.main, pkg.dsh?.bundle?.patch];
-for (const rel of Object.values(pkg.exports || {})) {
-  if (typeof rel === 'string') entryChecks.push(rel);
-}
+const flattenExports = (v) => {
+  if (typeof v === 'string') entryChecks.push(v);
+  else if (v && typeof v === 'object') Object.values(v).forEach(flattenExports);
+};
+Object.values(pkg.exports || {}).forEach(flattenExports);
 for (const rel of entryChecks.filter(Boolean)) {
-  const abs = path.join(pkgDir, rel.replace(/^\.\//, ''));
+  const clean = rel.replace(/^\.\//, '');
+  if (clean.includes('*')) {
+    // 通配符入口（如 ./locale/*.json）：至少要有一个文件匹配
+    let hits = [];
+    try {
+      hits = fs.globSync(clean, { cwd: pkgDir });
+    } catch {
+      hits = [];
+    }
+    if (!hits.length) fail(`入口通配符无匹配文件: ${rel}`);
+    continue;
+  }
+  const abs = path.join(pkgDir, clean);
   if (!fs.existsSync(abs)) fail(`入口文件不存在: ${rel}`);
 }
 
