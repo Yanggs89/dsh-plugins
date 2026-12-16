@@ -376,7 +376,8 @@ export function workbenchToolDefs(store) {
       {
         title: { type: "string", description: "报告标题" },
         content: { type: "string", description: "HTML 全文" },
-        object_id: { type: "string", description: "已有对象 id（覆盖更新时传）" },
+        object_id: { type: "string", description: "指定对象 id（如 recap_20261204）：不存在则按此 id 新建，已存在则覆盖更新" },
+        file_name: { type: "string", description: "存档文件名（默认取标题，即「标题.html」；如 [复盘] A股大盘复盘 · 2026-12-04（周五）.html）" },
         report_type: { type: "string", description: "类型（recap/sentiment/analysis/screening/backtest…）" },
         symbol: { type: "string", description: "标的代码" },
         group_id: { type: "string", description: "归到哪个分组" },
@@ -425,7 +426,11 @@ export function workbenchToolDefs(store) {
         const files = store.listArtifacts(libId, args.object);
         const out = { ...object, object_id: args.object, library: libId, files };
         if (args.content === true) {
-          const hit = files.find((f) => f.name === "content.html") ?? files.find((f) => f.name.endsWith(".html"));
+          const preferred = typeof object.content_file === "string" ? object.content_file : undefined;
+          const hit =
+            (preferred !== undefined ? files.find((f) => f.name === preferred) : undefined) ??
+            files.find((f) => f.name === "content.html") ??
+            files.find((f) => f.name.endsWith(".html"));
           if (hit !== undefined) out.content = store.readArtifact(libId, args.object, hit.name).content;
         }
         return { ok: true, value: out };

@@ -1,6 +1,6 @@
 # npm 发布清单 · @yanggs89/dsh-invest-workbench
 
-**包名带作用域**：`@yanggs89/dsh-invest-workbench`。目标版本 `0.2.1`（尚未发布）。
+**包名带作用域**：`@yanggs89/dsh-invest-workbench`。目标版本 `0.2.2`（尚未发布）。
 
 > ⚠️ 为什么不叫 `dsh-invest-workbench`：npm 上这个名字已被 `LinXueyuanStdio`（兮尘）占用，仓库是 `LinXueyuanStdio/dsh-invest`，与本项目无关。**不带作用域会装到别人的包上。**
 
@@ -44,7 +44,7 @@
 ## 3. 进入包目录
 
 ```powershell
-cd "D:\DSH证券\.dsh-publish\repo-20261201\dsh-invest-workbench"
+cd "本仓库 dsh-invest-workbench/"
 ```
 
 目录形态源码与发布的 tgz 内容一致（427 个文件 / 3.61 MB），已剔除 `__pycache__`、`.wb-telemetry`、`.pyc`、`node_modules`、私钥。
@@ -102,8 +102,8 @@ curl.exe -s https://registry.npmjs.org/@yanggs89%2Fdsh-invest-workbench
 
 | 场景 | 操作 |
 |---|---|
-| 刚发布就想撤（72 小时内） | `npm unpublish @yanggs89/dsh-invest-workbench@0.2.1` |
-| 已超过 72 小时 | `npm deprecate @yanggs89/dsh-invest-workbench@0.2.1 "版本有问题，请用 0.2.2"` |
+| 刚发布就想撤（72 小时内） | `npm unpublish @yanggs89/dsh-invest-workbench@0.2.2` |
+| 已超过 72 小时 | `npm deprecate @yanggs89/dsh-invest-workbench@0.2.2 "版本有问题，请用 0.2.3"` |
 | 发错版本号 | 改 `package.json` 的 `version` 后重新发布，**不要**复用已发布的版本号 |
 
 ## 常见坑

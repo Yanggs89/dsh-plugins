@@ -27,7 +27,7 @@ const required = ['name', 'version', 'description', 'main', 'license'];
 for (const k of required) {
   if (!pkg[k]) fail(`缺少必填字段 ${k}`);
 }
-if (!/^[a-z0-9][a-z0-9._-]*$/.test(pkg.name || '')) fail(`包名不合规: ${pkg.name}`);
+if (!/^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/.test(pkg.name || '')) fail(`包名不合规: ${pkg.name}`);
 if (!/^\d+\.\d+\.\d+/.test(pkg.version || '')) fail(`版本号不合规: ${pkg.version}`);
 if (!pkg.dsh?.bundle?.patch) fail('缺少 dsh.bundle.patch —— 市场无法识别为 DSH 插件');
 if (!pkg.repository?.url) warn('缺少 repository.url（npm 页面无法回链仓库）');

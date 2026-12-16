@@ -6,31 +6,35 @@ DeepSeek Harness（DSH）插件发布物存放地。当前收录：
 
 自研投研工作台插件：可自定义库（策略 / 因子 / 选股 / 报告 + 任意新建库）、报告库自定义分组、产物文件落库。与 `dsh-skills-stock` 并存且互不依赖。
 
-### 最新版 0.2.1
+### 最新版 0.2.2
 
-- 包体：`yanggs89-dsh-invest-workbench-0.2.1.tgz`（983,184 字节，解包 427 文件 / 3.61 MB）
-- SHA-256：`02629f135818d4360d57d0a77d0af6277cf60167ac4943ae387242e5e1242544`
+- 包体：`yanggs89-dsh-invest-workbench-0.2.2.tgz`（977,117 字节，427 个文件）
+- SHA-256：`bc8af5242755fcb5135e7eafd3f93fd0bbce8d30d3eff360ae7e6833f6d7259d`
 - 签名：Ed25519 分离签名（base64），公钥指纹 `e283e6a6de4825a4a113d2f9417f7ce9a1e53761e3c73c99304e498bd1d442d3`
-- 签名时间：2026-12-01（Asia/Shanghai）
-- 打包源：`D:\DSH工作区\构建产物\release-0.2.1`
+- 签名时间：2026-12-16（Asia/Shanghai）
+- 源码：本仓库 `dsh-invest-workbench/` 目录（可直接 `file:` 挂载调试）
 
-相对 0.2.0 的改动：
+相对 0.2.1 的改动：
 
 | 项 | 说明 |
 |---|---|
-| HTML → PDF 导出 | 新增导出能力，借本机 Edge/Chrome 无头打印，零外部依赖 |
-| 中英文本地化 | 新增 `locale/zh.json`、`locale/en.json`，`exports` 增加 `./locale/*.json` |
-| 插件图标 | 新增 `icon.svg`，`exports` 增加 `./icon` |
-| 详情文档 | 新增 `docs/DETAIL.md` |
-
+| 自定义报告对象 id | `createObject` / `archiveReport` 支持 `object_id`（如 `recap_20261204`、`sentiment_20261204`）：不存在则按该 id 新建，已存在则覆盖更新 |
+| 存档文件名 | 默认 = 对象标题 + `.html`（保留 `[]`、`·`、`（）` 等，仅替换 Windows 非法字符）；`wb_report_archive` 新增 `file_name` 参数 |
+| 读取兼容 | `wb_report_get` 优先按 `content_file` 读取，旧 `content.html` 仍可读 |
+| 回归测试 | 新增 `test/archive-custom-id.test.mjs`（7 例）；补入 `test/pdf-export.test.mjs` |
 
 打包时已剔除 `skills/*/.wb-telemetry/` 遥测日志与 `__pycache__`，包内不含任何本机调用记录。
 
-核心库代码变动：`lib/index.js` 10,630 → 16,195 字节，`lib/client.js` 60,446 → 63,779 字节；`lib/store.js`、`lib/tools.js` 未变。
+### 历史版本 0.2.1（存档）
+
+- 包体：`yanggs89-dsh-invest-workbench-0.2.1.tgz`（983,184 字节，427 个文件）
+- SHA-256：`02629f135818d4360d57d0a77d0af6277cf60167ac4943ae387242e5e1242544`
+- 改动：HTML → PDF 导出、中英文本地化（`locale/zh.json`、`locale/en.json`）、插件图标 `icon.svg`、详情文档 `docs/DETAIL.md`；包名改为 `@yanggs89/dsh-invest-workbench`
+- 保留原因：需要回退或对比旧行为时可直接取用
 
 ### 历史版本 0.2.0（存档）
 
-- 包体：`dsh-invest-workbench-0.2.0.tgz`（978,392 字节，解包 424 文件 / 3.58 MB）
+- 包体：`dsh-invest-workbench-0.2.0.tgz`（978,392 字节，424 个文件）
 - SHA-256：`8b05211e49da5ea26eea6112531df93cd21beba33435dc103f1dbe34211c566a`
 - 保留原因：需要回退或对比旧行为时可直接取用
 
@@ -39,16 +43,17 @@ DeepSeek Harness（DSH）插件发布物存放地。当前收录：
 三种方式任选其一：
 
 ```powershell
-# 方式 1：GitHub Release 固定直链（推荐，链接不随版本变）
+# 方式 1：GitHub Release 固定直链（链接不随版本变；若 Release 页尚未同步到 0.2.2，请先用方式 3 或仓库内 tgz）
 dsh plugin --profile desktop add "https://github.com/Yanggs89/dsh-plugins/releases/latest/download/dsh-invest-workbench-latest.tgz"
 
 # 方式 2：npm（发布后可用）
 dsh plugin --profile desktop add @yanggs89/dsh-invest-workbench
 
 # 方式 3：下载包体后本地安装
-dsh plugin --profile desktop add "file:<下载路径>\yanggs89-dsh-invest-workbench-0.2.1.tgz"
+dsh plugin --profile desktop add "file:<下载路径>\yanggs89-dsh-invest-workbench-0.2.2.tgz"
 
-# 回退到 0.2.0
+# 回退到 0.2.1 / 0.2.0
+dsh plugin --profile desktop add "file:<下载路径>\yanggs89-dsh-invest-workbench-0.2.1.tgz"
 dsh plugin --profile desktop add "file:<下载路径>\dsh-invest-workbench-0.2.0.tgz"
 ```
 
@@ -58,12 +63,12 @@ dsh plugin --profile desktop add "file:<下载路径>\dsh-invest-workbench-0.2.0
 ### 校验（装之前建议做）
 
 ```powershell
-# 1) 哈希（两个包都在 SHA256SUMS.txt 里）
-Get-FileHash .\yanggs89-dsh-invest-workbench-0.2.1.tgz -Algorithm SHA256
-# 期望 02629F13...1242544
+# 1) 哈希（三个包都在 SHA256SUMS.txt 里）
+Get-FileHash .\yanggs89-dsh-invest-workbench-0.2.2.tgz -Algorithm SHA256
+# 期望 BC8AF524...6D7259D
 
 # 2) 签名（只需本机 Node，公钥和签名文件与包放同目录）
-node .\verify-package.mjs verify .\yanggs89-dsh-invest-workbench-0.2.1.tgz . .
+node .\verify-package.mjs verify .\yanggs89-dsh-invest-workbench-0.2.2.tgz . .
 # 期望 checksumMatch=true, signatureValid=true
 ```
 
@@ -79,16 +84,17 @@ DSH 自身**没有**插件签名校验机制：`dsh plugin` 只是把参数透�
 
 | 文件 | 作用 |
 |---|---|
-| `yanggs89-dsh-invest-workbench-0.2.1.tgz` | 最新版插件包本体 |
-| `dsh-invest-workbench-0.2.0.tgz` | 历史版本包本体（存档） |
+| `yanggs89-dsh-invest-workbench-0.2.2.tgz` | 最新版插件包本体 |
+| `yanggs89-dsh-invest-workbench-0.2.1.tgz` | 历史版本 0.2.1（存档） |
+| `dsh-invest-workbench-0.2.0.tgz` | 历史版本 0.2.0（存档） |
 | `*.tgz.sig` | 对应版本的 Ed25519 分离签名 |
-| `dsh-plugin-signing.ed25519.pub.pem` | 验签公钥（两版同一把） |
-| `SHA256SUMS.txt` | 哈希清单（两版各一行） |
+| `dsh-plugin-signing.ed25519.pub.pem` | 验签公钥（各版同一把） |
+| `SHA256SUMS.txt` | 哈希清单（每版一行） |
 | `SIGNING-INFO.json` | 签名元数据（最新版为主，`previous` 记录历史版本） |
 | `verify-package.mjs` | 独立验签脚本（零依赖，只需 Node） |
 | `INSTALL.md` | 完整安装 / 校验 / 回滚说明 |
 | `PUBLISH.md` | npm 发布流程清单 |
-| `dsh-invest-workbench/` | 解包后的目录形态源码（可直接 `file:` 挂载调试） |
+| `dsh-invest-workbench/` | 目录形态源码（可直接 `file:` 挂载调试） |
 
 ## 未包含
 

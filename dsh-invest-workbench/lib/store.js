@@ -107,6 +107,15 @@ function nowIso() {
 function newId(prefix) {
   return prefix + randomBytes(6).toString("hex");
 }
+/** 自定义对象 id（recap_20261204 这类）。不传返回 undefined，交给 newId 生成。 */
+function normaliseObjectId(raw) {
+  const id = String(raw ?? "").trim();
+  if (id === "") return undefined;
+  if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(id)) {
+    throw new WorkbenchError("invalid", `object_id 非法（须字母数字开头，≤64 字符，可用 . _ -）：${id}`);
+  }
+  return id;
+}
 function sha256(text) {
   return createHash("sha256").update(text).digest("hex");
 }
@@ -125,6 +134,19 @@ function safeName(name) {
   }
   if (trimmed.length > 120) throw new WorkbenchError("invalid", "文件名过长（≤120）");
   return trimmed;
+}
+
+/** 存档文件名默认取「标题.html」：只替换文件系统不允许的字符，·（）等原样保留。 */
+function titleFileName(title) {
+  const cleaned = String(title ?? "")
+    .replace(/[<>:"/\\|?*\u0000-\u001F]/g, "-")
+    .replace(/\.{2,}/g, ".")
+    .replace(/\s+/g, " ")
+    .replace(/[. ]+$/, "")
+    .slice(0, 110)
+    .trim();
+  if (cleaned === "" || cleaned === "-") return "content.html";
+  return `${cleaned}.html`;
 }
 
 export class WorkbenchStore {
@@ -309,7 +331,11 @@ export class WorkbenchStore {
     const lib = this.library(libId);
     const name = String(input?.name ?? "").trim();
     if (name === "") throw new WorkbenchError("invalid", "name 必填");
-    const objectId = newId(lib.idPrefix);
+    const requestedId = normaliseObjectId(input?.object_id ?? input?.id);
+    if (requestedId !== undefined && existsSync(this.objectPath(libId, requestedId))) {
+      throw new WorkbenchError("conflict", `对象 ${requestedId} 已存在；覆盖更新请走 archive/update 接口`);
+    }
+    const objectId = requestedId ?? newId(lib.idPrefix);
     const status = typeof input?.status === "string" ? input.status : lib.statuses[0];
     if (!lib.statuses.includes(status)) {
       throw new WorkbenchError("invalid", `status 必须是 ${lib.statuses.join("/")}`);
@@ -681,12 +707,13 @@ export class WorkbenchStore {
     if (title === "") throw new WorkbenchError("invalid", "title 必填");
     const content = typeof input?.content === "string" ? input.content : undefined;
     if (sizeOf(content) > MAX_CONTENT) throw new WorkbenchError("too-large", "content 超过 8MB");
-    let objectId = typeof input?.object_id === "string" && input.object_id !== "" ? input.object_id : undefined;
-    if (objectId === undefined) {
+    let objectId = normaliseObjectId(input?.object_id);
+    if (objectId === undefined || !existsSync(this.objectPath(libId, objectId))) {
       const created = this.createObject(libId, {
         name: title,
         symbol: input?.symbol,
         group_id: input?.group_id,
+        object_id: objectId,
         description: input?.report_type
       });
       objectId = created.object_id;
@@ -705,8 +732,9 @@ export class WorkbenchStore {
       group_id: input?.group_id ?? object.group_id ?? ""
     };
     if (content !== undefined) {
-      this.writeArtifact(libId, objectId, "content.html", content);
-      meta.content_file = "content.html";
+      const fileName = input?.file_name !== undefined ? safeName(input.file_name) : titleFileName(title);
+      this.writeArtifact(libId, objectId, fileName, content);
+      meta.content_file = fileName;
       meta.sha256 = sha256(content);
       meta.size_bytes = sizeOf(content);
     }
