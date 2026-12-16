@@ -1,4 +1,4 @@
-# dsh-invest-workbench 0.2.2 — 插件包交付说明
+# dsh-invest-workbench 0.2.3 — 插件包交付说明
 
 打包时间：2026-12-16（Asia/Shanghai）
 打包源：本仓库 `dsh-invest-workbench/` 源码（`npm pack` 产出）
@@ -8,10 +8,11 @@
 
 | 文件 | 大小 | 作用 |
 |---|---|---|
-| `yanggs89-dsh-invest-workbench-0.2.2.tgz` | 977,117 B | 最新版可安装包，427 个文件 |
+| `yanggs89-dsh-invest-workbench-0.2.3.tgz` | 977,124 B | 最新版可安装包，427 个文件 |
+| `yanggs89-dsh-invest-workbench-0.2.2.tgz` | 977,117 B | 历史版本存档（有加载问题），427 个文件 |
 | `yanggs89-dsh-invest-workbench-0.2.1.tgz` | 983,184 B | 历史版本存档，427 个文件 |
 | `dsh-invest-workbench-0.2.0.tgz` | 978,392 B | 历史版本存档，424 个文件 |
-| `SHA256SUMS.txt` | 三行 | 三个包体各自的 SHA-256 |
+| `SHA256SUMS.txt` | 四行 | 四个包体各自的 SHA-256 |
 | `*.tgz.sig` | 89 B | 对应版本的 Ed25519 分离签名（base64） |
 | `dsh-plugin-signing.ed25519.pub.pem` | 113 B | 验签公钥（各版共用） |
 | `SIGNING-INFO.json` | — | 签名元数据（最新版为主，`previous` 记录历史版本） |
@@ -29,7 +30,7 @@ dsh plugin --profile desktop add "https://github.com/Yanggs89/dsh-plugins/releas
 dsh plugin --profile desktop add @yanggs89/dsh-invest-workbench
 
 # 方式 3：下载包体后本地安装
-dsh plugin --profile desktop add "file:<下载路径>\yanggs89-dsh-invest-workbench-0.2.2.tgz"
+dsh plugin --profile desktop add "file:<下载路径>\yanggs89-dsh-invest-workbench-0.2.3.tgz"
 ```
 
 **包名注意**：npm 上已有一个同名的 `dsh-invest-workbench`，属于 `LinXueyuanStdio/dsh-invest`，与本项目无关。本项目的 npm 包名是 `@yanggs89/dsh-invest-workbench`，不带作用域会装错包。
@@ -46,12 +47,12 @@ dsh plugin --profile <profile名> add "file:<tgz绝对路径>"
 
 ```powershell
 # 1) 哈希比对
-Get-FileHash .\yanggs89-dsh-invest-workbench-0.2.2.tgz -Algorithm SHA256
-# 期望：BC8AF5242755FCB5135E7EAFD3F93FD0BBCE8D30D3EFF360AE7E6833F6D7259D
+Get-FileHash .\yanggs89-dsh-invest-workbench-0.2.3.tgz -Algorithm SHA256
+# 期望：23828D1FDB7493BB0231AAF545C36694556E2326DC709967134158982313EFAD
 
 # 2) 签名验签（本机 node 即可，清单含多版时按包名匹配）
-node .\verify-package.mjs verify .\yanggs89-dsh-invest-workbench-0.2.2.tgz . .
-# 期望输出：checksumMatch=true, signatureValid=true, manifestEntries=3
+node .\verify-package.mjs verify .\yanggs89-dsh-invest-workbench-0.2.3.tgz . .
+# 期望输出：checksumMatch=true, signatureValid=true, manifestEntries=4
 ```
 
 ## 四、签名到底意味着什么（重要）
@@ -62,10 +63,11 @@ DSH 自身**没有**插件签名校验机制：`dsh plugin` 只是把参数透�
 
 签名私钥在本机 `D:\DSH工作区\密钥\dsh-plugin-signing\dsh-plugin-signing.ed25519.pem`，**不要外发**；只发公钥 `.pub.pem`。换了密钥，旧签名就验不过。
 
-## 五、0.2.2 相对 0.2.1 改了什么
+## 五、0.2.3 相对 0.2.2 改了什么
 
 | 项 | 说明 |
 |---|---|
+| 修复插件加载失败 | `cordis.patch.yml` 的 insert `name` 改为 `@yanggs89/dsh-invest-workbench`，与 scoped 包名一致 |
 | 自定义报告对象 id | `createObject` / `archiveReport` 支持 `object_id`（如 `recap_20261204`）：不存在按该 id 新建，已存在覆盖更新 |
 | 存档文件名 | 默认 = 对象标题 + `.html`（保留 `[]`、`·`、`（）`，仅替换 Windows 非法字符）；`wb_report_archive` 新增 `file_name` 参数 |
 | 读取兼容 | `wb_report_get` 优先按 `content_file` 读取，旧 `content.html` 仍可读 |
