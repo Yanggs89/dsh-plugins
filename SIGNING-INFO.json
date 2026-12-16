@@ -1,15 +1,22 @@
 {
-  "package": "yanggs89-dsh-invest-workbench-0.2.3.tgz",
-  "size": 977124,
-  "sha256": "23828d1fdb7493bb0231aaf545c36694556e2326dc709967134158982313efad",
+  "package": "yanggs89-dsh-invest-workbench-0.2.4.tgz",
+  "size": 977148,
+  "sha256": "bbdce63f3de40d227e9f803701321256cddd1563fa009f76c0e0346657325451",
   "signatureAlgorithm": "Ed25519 (detached, base64, raw file bytes)",
-  "signatureFile": "yanggs89-dsh-invest-workbench-0.2.3.tgz.sig",
+  "signatureFile": "yanggs89-dsh-invest-workbench-0.2.4.tgz.sig",
   "publicKeyFile": "dsh-plugin-signing.ed25519.pub.pem",
   "publicKeySha256": "e283e6a6de4825a4a113d2f9417f7ce9a1e53761e3c73c99304e498bd1d442d3",
-  "signedAt": "2026-12-16T01:37:15.202Z",
+  "signedAt": "2026-12-16T01:44:26.449Z",
   "note": "DSH 插件安装链路不校验此签名；签名仅用于事后核对文件未被改动。",
-  "npmPackage": "@yanggs89/dsh-invest-workbench@0.2.3",
+  "npmPackage": "@yanggs89/dsh-invest-workbench@0.2.4",
   "previous": [
+    {
+      "package": "yanggs89-dsh-invest-workbench-0.2.3.tgz",
+      "size": 977124,
+      "sha256": "23828d1fdb7493bb0231aaf545c36694556e2326dc709967134158982313efad",
+      "signatureFile": "yanggs89-dsh-invest-workbench-0.2.3.tgz.sig",
+      "signedAt": "2026-12-16T01:37:15.202Z"
+    },
     {
       "package": "yanggs89-dsh-invest-workbench-0.2.2.tgz",
       "size": 977117,

@@ -2,3 +2,4 @@
 02629f135818d4360d57d0a77d0af6277cf60167ac4943ae387242e5e1242544  yanggs89-dsh-invest-workbench-0.2.1.tgz
 bc8af5242755fcb5135e7eafd3f93fd0bbce8d30d3eff360ae7e6833f6d7259d  yanggs89-dsh-invest-workbench-0.2.2.tgz
 23828d1fdb7493bb0231aaf545c36694556e2326dc709967134158982313efad  yanggs89-dsh-invest-workbench-0.2.3.tgz
+bbdce63f3de40d227e9f803701321256cddd1563fa009f76c0e0346657325451  yanggs89-dsh-invest-workbench-0.2.4.tgz

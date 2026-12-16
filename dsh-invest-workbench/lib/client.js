@@ -1,4 +1,4 @@
-window.__ModuleLoader__.load({ id: "dsh-invest-workbench", factory: (require) => {
+window.__ModuleLoader__.load({ id: "@yanggs89/dsh-invest-workbench", factory: (require) => {
 var module = { exports: {} }; var exports = module.exports;
 "use strict";
 var import_react = require("react");
@@ -11,7 +11,7 @@ var React = import_react && import_react.default ? import_react.default : import
  * 无 JSX / 无构建；样式统一 wb- 前缀，避免与旧插件的样式串味。
  * ═══════════════════════════════════════════════════════════════════════ */
 
-var name = "dsh-invest-workbench";
+var name = "@yanggs89/dsh-invest-workbench";
 var inject = ["slots", "layout", "connection", "sessions", "conversation", "sidebarRight"];
 
 var RPC_PATH = "/dsh-invest-workbench";

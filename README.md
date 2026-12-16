@@ -6,19 +6,25 @@ DeepSeek Harness（DSH）插件发布物存放地。当前收录：
 
 自研投研工作台插件：可自定义库（策略 / 因子 / 选股 / 报告 + 任意新建库）、报告库自定义分组、产物文件落库。与 `dsh-skills-stock` 并存且互不依赖。
 
-### 最新版 0.2.3
+### 最新版 0.2.4
 
-- 包体：`yanggs89-dsh-invest-workbench-0.2.3.tgz`（977,124 字节，427 个文件）
-- SHA-256：`23828d1fdb7493bb0231aaf545c36694556e2326dc709967134158982313efad`
+- 包体：`yanggs89-dsh-invest-workbench-0.2.4.tgz`（977,148 字节，427 个文件）
+- SHA-256：`bbdce63f3de40d227e9f803701321256cddd1563fa009f76c0e0346657325451`
 - 签名：Ed25519 分离签名（base64），公钥指纹 `e283e6a6de4825a4a113d2f9417f7ce9a1e53761e3c73c99304e498bd1d442d3`
 - 签名时间：2026-12-16（Asia/Shanghai）
 - 源码：本仓库 `dsh-invest-workbench/` 目录（可直接 `file:` 挂载调试）
 
-相对 0.2.2 的改动：
+相对 0.2.3 的改动：
 
 | 项 | 说明 |
 |---|---|
-| 修复插件加载失败 | `cordis.patch.yml` 里 insert 行的 `name` 由 `dsh-invest-workbench` 改为 `@yanggs89/dsh-invest-workbench`，与重命名后的包名一致（0.2.2 漏改，安装后插件无法加载） |
+| 修复前端面板加载失败 | `lib/client.js` 的 `__ModuleLoader__.load` id 与导出 `name` 改为 `@yanggs89/dsh-invest-workbench`（0.2.3 只修了 `cordis.patch.yml`，前端仍用旧名注册，侧边栏面板不显示） |
+
+0.2.3 的改动（包含在本版中）：
+
+| 项 | 说明 |
+|---|---|
+| 修复插件服务端加载失败 | `cordis.patch.yml` 里 insert 行的 `name` 改为 `@yanggs89/dsh-invest-workbench` |
 
 0.2.2 的改动（包含在本版中）：
 
@@ -28,6 +34,12 @@ DeepSeek Harness（DSH）插件发布物存放地。当前收录：
 | 存档文件名 | 默认 = 对象标题 + `.html`（保留 `[]`、`·`、`（）` 等，仅替换 Windows 非法字符）；`wb_report_archive` 新增 `file_name` 参数 |
 | 读取兼容 | `wb_report_get` 优先按 `content_file` 读取，旧 `content.html` 仍可读 |
 | 回归测试 | 新增 `test/archive-custom-id.test.mjs`（7 例）；补入 `test/pdf-export.test.mjs` |
+
+### 历史版本 0.2.3（存档，前端面板有加载问题）
+
+- 包体：`yanggs89-dsh-invest-workbench-0.2.3.tgz`（977,124 字节，427 个文件）
+- SHA-256：`23828d1fdb7493bb0231aaf545c36694556e2326dc709967134158982313efad`
+- 说明：已修 `cordis.patch.yml` 的包名，但 `lib/client.js` 的模块注册 id 未改，前端面板无法挂载；请用 0.2.4
 
 ### 历史版本 0.2.2（存档，有加载问题）
 
@@ -53,14 +65,14 @@ DeepSeek Harness（DSH）插件发布物存放地。当前收录：
 三种方式任选其一：
 
 ```powershell
-# 方式 1：GitHub Release 固定直链（链接不随版本变；若 Release 页尚未同步到 0.2.3，请先用方式 3 或仓库内 tgz）
+# 方式 1：GitHub Release 固定直链（链接不随版本变；若 Release 页尚未同步到 0.2.4，请先用方式 3 或仓库内 tgz）
 dsh plugin --profile desktop add "https://github.com/Yanggs89/dsh-plugins/releases/latest/download/dsh-invest-workbench-latest.tgz"
 
 # 方式 2：npm（发布后可用）
 dsh plugin --profile desktop add @yanggs89/dsh-invest-workbench
 
 # 方式 3：下载包体后本地安装
-dsh plugin --profile desktop add "file:<下载路径>\yanggs89-dsh-invest-workbench-0.2.3.tgz"
+dsh plugin --profile desktop add "file:<下载路径>\yanggs89-dsh-invest-workbench-0.2.4.tgz"
 
 # 回退到 0.2.1 / 0.2.0
 dsh plugin --profile desktop add "file:<下载路径>\yanggs89-dsh-invest-workbench-0.2.1.tgz"
@@ -74,11 +86,11 @@ dsh plugin --profile desktop add "file:<下载路径>\dsh-invest-workbench-0.2.0
 
 ```powershell
 # 1) 哈希（三个包都在 SHA256SUMS.txt 里）
-Get-FileHash .\yanggs89-dsh-invest-workbench-0.2.3.tgz -Algorithm SHA256
-# 期望 23828D1F...13EFAD
+Get-FileHash .\yanggs89-dsh-invest-workbench-0.2.4.tgz -Algorithm SHA256
+# 期望 BBDCE63F...325451
 
 # 2) 签名（只需本机 Node，公钥和签名文件与包放同目录）
-node .\verify-package.mjs verify .\yanggs89-dsh-invest-workbench-0.2.3.tgz . .
+node .\verify-package.mjs verify .\yanggs89-dsh-invest-workbench-0.2.4.tgz . .
 # 期望 checksumMatch=true, signatureValid=true
 ```
 
@@ -94,7 +106,8 @@ DSH 自身**没有**插件签名校验机制：`dsh plugin` 只是把参数透�
 
 | 文件 | 作用 |
 |---|---|
-| `yanggs89-dsh-invest-workbench-0.2.3.tgz` | 最新版插件包本体 |
+| `yanggs89-dsh-invest-workbench-0.2.4.tgz` | 最新版插件包本体 |
+| `yanggs89-dsh-invest-workbench-0.2.3.tgz` | 历史版本 0.2.3（存档，前端面板有加载问题） |
 | `yanggs89-dsh-invest-workbench-0.2.2.tgz` | 历史版本 0.2.2（存档，有加载问题） |
 | `yanggs89-dsh-invest-workbench-0.2.1.tgz` | 历史版本 0.2.1（存档） |
 | `dsh-invest-workbench-0.2.0.tgz` | 历史版本 0.2.0（存档） |

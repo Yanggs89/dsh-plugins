@@ -15,7 +15,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { WorkbenchStore, WorkbenchError, defaultDataRoot } from "./store.js";
 import { workbenchToolDefs } from "./tools.js";
 
-export const name = "dsh-invest-workbench";
+export const name = "@yanggs89/dsh-invest-workbench";
 export const inject = ["skills", "webServer", "connection", "tools", "systemPrompt"];
 export const RPC_CHANNEL = "/dsh-invest-workbench";
 const RPC_BODY_LIMIT = 16 * 1024 * 1024;
