@@ -85,7 +85,7 @@ dsh plugin --profile desktop add "file:<下载路径>\dsh-invest-workbench-0.2.0
 ### 校验（装之前建议做）
 
 ```powershell
-# 1) 哈希（三个包都在 SHA256SUMS.txt 里）
+# 1) 哈希（五个包都在 SHA256SUMS.txt 里）
 Get-FileHash .\yanggs89-dsh-invest-workbench-0.2.4.tgz -Algorithm SHA256
 # 期望 BBDCE63F...325451
 
@@ -101,6 +101,20 @@ node .\verify-package.mjs verify .\yanggs89-dsh-invest-workbench-0.2.4.tgz . .
 DSH 自身**没有**插件签名校验机制：`dsh plugin` 只是把参数透传给 pnpm，插件市场索引是明文 JSON。这里的签名只证明「包自打包起未被改动」，不是官方认证；安装器不会拦截未签名或被改过的包，需要安装前自行校验。
 
 私钥仅存本机 `D:\DSH工作区\密钥\dsh-plugin-signing\`，**不在本仓库**；本库只放公钥。
+
+## 投研工作台需要的 API（登录 / Key）
+
+工作台插件本身只需要 **2 个 API Key**；其余内置数据源（腾讯财经、新浪财经、东方财富）免费、无需 Key。本插件不使用红狐、快查、火山方舟、硅基流动的 Key（那些属于 DSH 的其他插件/技能）。
+
+| 服务 | 用途 | 变量名 | 申请 / 控制台 |
+|---|---|---|---|
+| 问财 OpenAPI | 行情、选股、公告、研报、宏观等大部分技能（`IWENCAI_BASE_URL` 可选，默认 `https://openapi.iwencai.com`） | `IWENCAI_API_KEY` | https://www.iwencai.com/skillhub |
+| Tushare Pro | 日线、财务、因子、宏观等数据 | `TUSHARE_TOKEN` | https://tushare.pro/user/token |
+
+填写位置（任选一处，靠前者优先；第二处是旧插件兼容回退）：
+- `~/.dsh/dsh-invest-workbench/secrets.env`（推荐），格式 `KEY=VALUE`
+- 或 `~/.dsh/dsh-skills-stock/secrets.env`
+- 或系统 / 会话环境变量
 
 ## 文件说明
 

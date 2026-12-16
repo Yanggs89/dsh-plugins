@@ -60,6 +60,19 @@
 - **降级链（2026-11-03 完成）**：58 个接口 **active 7 / planned 0 / single 51**。可降级的 7 个是 `daily`、`index_daily`、`index_basic`、`fund_daily`、`weekly`、`monthly`、`moneyflow`；其余 51 个经实测问财无法等价替代（期货合约、财务科目、龙虎榜回溯、整表类），已明确降为单源并在 `wencai_adapter.NO_WENCAI_FALLBACK` 里写明每个接口的原因。
 - **资金流的限制**：问财区间查询返回的是**累计值**（`主力资金流向[起-止]`），无法拆成逐日序列，因此 `moneyflow` 降级走逐日查询，单次最多 30 天（`MONEYFLOW_MAX_DAYS`），超出直接报错。
 
+## 需要的 API / 凭据
+
+本插件技能只需要 **2 个 API Key**：
+
+| 服务 | 用途 | 变量名 | 申请 / 控制台 |
+|---|---|---|---|
+| 问财 OpenAPI | 行情、选股、公告、研报、宏观等大部分技能（`IWENCAI_BASE_URL` 可选，默认 `https://openapi.iwencai.com`） | `IWENCAI_API_KEY` | https://www.iwencai.com/skillhub |
+| Tushare Pro | 日线、财务、因子、宏观等数据 | `TUSHARE_TOKEN` | https://tushare.pro/user/token |
+
+免费、无需 Key 的数据源：腾讯财经、新浪财经、东方财富。红狐、快查、火山方舟、硅基流动的 Key 不由本插件使用。
+
+凭据读取顺序：`$DSH_INVEST_HOME/secrets.env` → `~/.dsh/dsh-invest-workbench/secrets.env`（推荐）→ `~/.dsh/dsh-skills-stock/secrets.env`（旧插件兼容）→ 已有环境变量。
+
 ## 技能可用性（2026-11-03 冒烟）
 
 `python scripts/skill_smoke.py` 扫描全部技能：**28 个有脚本的技能全部通过**（语法 + 依赖），**12 个是纯编排手册**（无脚本，靠调度其他技能）。报告落 `reports/技能冒烟报告.md`。
